@@ -57,7 +57,7 @@
                     (new ComponentAttributeBag)
                         ->class(['absolute', 'inset-0', 'opacity-0', 'z-5', 'cursor-pointer', 'min-h-9'])
                         ->merge($selectionAction->isDisabled() ? [] : [
-                            'wire:click' => 'mountFormComponentAction(`' . $statePath . '`, `' . $selectionActionName . '`)',
+                            'wire:click' => $selectionAction->getLivewireClickHandler(),
                         ])
                 "
             />
@@ -65,11 +65,11 @@
 
         <div
             @if (FilamentView::hasSpaMode())
-                {{-- format-ignore-start --}}ax-load="visible || event (ax-modal-opened)"{{-- format-ignore-end --}}
+                x-load="visible || event (x-modal-opened)"
             @else
-                ax-load
+                x-load
             @endif
-            ax-load-src="{{ FilamentAsset::getAlpineComponentSrc('table-select', 'dvarilek/filament-table-select') }}"
+            x-load-src="{{ FilamentAsset::getAlpineComponentSrc('table-select', 'dvarilek/filament-table-select') }}"
             x-data="tableSelect({
                         state: $wire.{{ $applyStateBindingModifiers("\$entangle('{$statePath}')") }},
                         isMultiple: @js($isMultiple),
@@ -81,6 +81,7 @@
                     ], escape: false)
                     ->merge($getExtraAttributes(), escape: false)
                     ->class([
+                        'fi-input-wrp-input w-full',
                         'grid gap-2' => $isMultiple,
                         'flex items-start gap-x-3 leading-5' => $isDisabled,
                     ])

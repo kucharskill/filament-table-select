@@ -8,11 +8,10 @@ use Closure;
 use Dvarilek\FilamentTableSelect\Components\Form\TableSelect;
 use Dvarilek\FilamentTableSelect\Enums\SelectionModalActionPosition;
 use Exception;
-use Filament\Forms\ComponentContainer;
-use Filament\Forms\Components\Actions\Action;
-use Filament\Forms\Components\Component;
+use Filament\Actions\Action;
+use Filament\Schemas\Components\Component;
 use Filament\Forms\Components\Field;
-use Filament\Forms\Form;
+use Filament\Schemas\Schema;
 use Filament\Support\Facades\FilamentIcon;
 use Illuminate\Support\Js;
 
@@ -70,7 +69,7 @@ trait HasSelectionModalCreateOptionAction
         return $this;
     }
 
-    public function getCreateOptionActionForm(Form $form): array | Form | null
+    public function getCreateOptionActionForm(Schema $form): array | Schema | null
     {
         return $this->evaluate($this->createOptionActionForm, ['form' => $form]);
     }
@@ -101,12 +100,12 @@ trait HasSelectionModalCreateOptionAction
             ->label(__('filament-table-select::table-select.actions.selection-create-option.label'))
             ->modalHeading(__('filament-table-select::table-select.actions.selection-create-option.label'))
             ->button()
-            ->form(function (TableSelect $component, Form $form): array | Form | null {
+            ->schema(function (TableSelect $component, Schema $form): array | Schema | null {
                 return $component->getCreateOptionActionForm($form->model(
                     $component->getRelationship() ? $component->getRelationship()->getModel()::class : null,
                 ));
             })
-            ->action(static function (Action $action, array $arguments, TableSelect $component, array $data, ComponentContainer $form) {
+            ->action(static function (Action $action, array $arguments, TableSelect $component, array $data, Schema $form) {
                 if (! $component->getCreateOptionUsing()) {
                     throw new Exception("Select field [{$component->getStatePath()}] must have a [createOptionUsing()] closure set.");
                 }

@@ -9,6 +9,7 @@
     'relationshipName',
     'tableLocation',
     'requiresSelectionConfirmation',
+    'shouldCloseAfterDirectSelection' => false,
     'confirmationActionPosition',
     'selectionConfirmationAction',
     'modifySelectionTableUsing',
@@ -44,18 +45,16 @@
             $store.selectionModalCache.set(this.statePath, records)
         },
 
-        updateFormComponentState() {
-            let cachedRecords = this.cachedSelectedRecords
+        async updateFormComponentState() {
+            const records = this.cachedSelectedRecords
+            const value = @js($isMultiple) ? records : (records[0] ?? null)
+            const modal = this.$el.closest('[data-fi-modal-id]')
 
-            if (
-                ! @js($isMultiple) &&
-                Array.isArray(cachedRecords) &&
-                cachedRecords.length === 0
-            ) {
-                cachedRecords = null
+            await $wire.set(this.statePath, value)
+
+            if (@js($shouldCloseAfterDirectSelection) && ! @js($isMultiple) && value !== null && modal) {
+                this.$dispatch('close-modal', { id: modal.dataset.fiModalId })
             }
-
-            $wire.set(this.statePath, cachedRecords)
         },
     }"
 >
@@ -86,6 +85,7 @@
     @livewire($selectionTableLivewire, [
         'shouldSelectRecordOnRowClick' => $shouldSelectRecordOnRowClick,
         'isDisabled' => $isDisabled,
+        'selectionLimit' => $selectionLimit,
         'model' => $model,
         'record' => $record,
         'relationshipName' => $relationshipName,

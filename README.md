@@ -16,7 +16,8 @@
 ## Installation
 
 ```bash
-composer require dvarilek/filament-table-select:^2.0.7
+composer config repositories.filament-table-select vcs https://github.com/kucharskill/filament-table-select
+composer require dvarilek/filament-table-select:dev-filament-4
 ```
 
 ***

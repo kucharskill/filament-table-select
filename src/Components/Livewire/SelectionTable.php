@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace Dvarilek\FilamentTableSelect\Components\Livewire;
 
 use Closure;
+use Filament\Actions\Action;
 use Filament\Resources\Resource;
 use Filament\Support\Services\RelationshipJoiner;
-use Filament\Tables\Actions\BulkAction;
+use Filament\Actions\BulkAction;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget;
 use Illuminate\Database\Eloquent\Builder;
@@ -23,6 +24,9 @@ class SelectionTable extends TableWidget
 
     #[Locked]
     public bool $isDisabled = false;
+
+    #[Locked]
+    public ?int $selectionLimit = null;
 
     /**
      * @var class-string<Model> | null
@@ -87,8 +91,19 @@ class SelectionTable extends TableWidget
 
         $tableIdentifier = $this->relationshipName . '-selection-table';
 
+        if (! $this->isDisabled && $this->shouldSelectRecordOnRowClick) {
+            $table->pushRecordActions([
+                Action::make('selectTableRecord')
+                    ->visible(fn (Action $action, ?Model $record): bool => $action->getNestingIndex() !== null
+                        && $record !== null && $table->isRecordSelectable($record))
+                    ->extraAttributes(['class' => 'fi-hidden'])
+                    ->action(fn (Model $record) => $this->selectTableRecord($table->getRecordKey($record))),
+            ]);
+        }
+
         return $table
             ->deselectAllRecordsWhenFiltered(false)
+            ->maxSelectableRecords($this->selectionLimit)
             ->queryStringIdentifier($tableIdentifier)
             ->when(
                 $this->isDisabled,
@@ -103,7 +118,7 @@ class SelectionTable extends TableWidget
                 fn (Table $table) => ($this->modifySelectionTableUsing)($table, $this)
             )
             ->when(
-                ! $this->isDisabled && blank(array_filter($table->getFlatBulkActions(), fn (BulkAction $action) => $action->isVisible())),
+                ! $this->isDisabled && blank(array_filter($table->getFlatBulkActions(), fn (Action $action) => $action->isVisible())),
                 // Ensure that checkboxes are visible even when there are no bulk actions
                 fn (Table $table) => $table->pushBulkActions([
                     BulkAction::make($tableIdentifier)->extraAttributes([
@@ -122,6 +137,10 @@ class SelectionTable extends TableWidget
 
     public function selectTableRecord(mixed $record): void
     {
-        $this->dispatch('filament-table-select::selection-table.select-table-record', $record);
+        $model = $this->isDisabled ? null : $this->getTableRecord((string) $record);
+
+        if ($model && $this->getTable()->isRecordSelectable($model)) {
+            $this->dispatch('filament-table-select::selection-table.select-table-record', (string) $record);
+        }
     }
 }

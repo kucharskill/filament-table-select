@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Dvarilek\FilamentTableSelect\Components\Form\Concerns;
 
 use Closure;
-use Filament\Forms\Components\Actions\Action;
+use Filament\Actions\Action;
 use Filament\Forms\Components\Field;
 use Filament\Support\Enums\Alignment;
 use Illuminate\Support\Js;
@@ -79,6 +79,7 @@ trait HasSelectionAction
             ->modalCancelAction(false)
             ->icon('heroicon-o-link')
             ->link()
+            ->extraAttributes(['class' => 'fi-ac-action'], merge: true)
             ->color('primary')
             ->slideOver();
 

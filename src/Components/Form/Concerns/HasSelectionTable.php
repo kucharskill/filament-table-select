@@ -8,7 +8,7 @@ use Closure;
 use Dvarilek\FilamentTableSelect\Components\Livewire\SelectionTable;
 use Dvarilek\FilamentTableSelect\Enums\SelectionModalActionPosition;
 use Dvarilek\FilamentTableSelect\Exceptions\TableSelectException;
-use Filament\Forms\Components\Actions\Action;
+use Filament\Actions\Action;
 use Filament\Forms\Components\Field;
 use Filament\Resources\Resource;
 use Illuminate\Contracts\View\View;
@@ -32,6 +32,8 @@ trait HasSelectionTable
     protected bool | Closure $requiresSelectionConfirmation = false;
 
     protected bool | Closure $shouldCloseAfterSelection = true;
+
+    protected bool $hasExplicitSelectionClosePolicy = false;
 
     protected SelectionModalActionPosition | Closure $confirmationActionPosition = SelectionModalActionPosition::BOTTOM_LEFT;
 
@@ -78,6 +80,7 @@ trait HasSelectionTable
         SelectionModalActionPosition | Closure | null $confirmationActionPosition = null
     ): static {
         $this->requiresSelectionConfirmation = $requiresSelectionConfirmation;
+        $this->hasExplicitSelectionClosePolicy = $this->hasExplicitSelectionClosePolicy || $shouldCloseAfterSelection !== null;
         $this->shouldCloseAfterSelection = $shouldCloseAfterSelection ?? $this->shouldCloseAfterSelection;
         $this->confirmationActionPosition = $confirmationActionPosition ?? $this->confirmationActionPosition;
 
@@ -109,6 +112,7 @@ trait HasSelectionTable
     public function shouldCloseAfterSelection(bool | Closure $shouldCloseAfterSelection = true): static
     {
         $this->shouldCloseAfterSelection = $shouldCloseAfterSelection;
+        $this->hasExplicitSelectionClosePolicy = true;
 
         return $this;
     }
@@ -160,6 +164,8 @@ trait HasSelectionTable
             'relationshipName' => $this->getRelationshipName(),
             'tableLocation' => $this->evaluate($this->tableLocation),
             'requiresSelectionConfirmation' => $this->evaluate($this->requiresSelectionConfirmation),
+            'shouldCloseAfterDirectSelection' => $this->hasExplicitSelectionClosePolicy
+                && $this->evaluate($this->shouldCloseAfterSelection),
             'confirmationActionPosition' => $this->evaluate($this->confirmationActionPosition),
             'selectionConfirmationAction' => $this->getAction($this->getSelectionConfirmationActionName()),
             'modifySelectionTableUsing' => $this->modifySelectionTableUsing,

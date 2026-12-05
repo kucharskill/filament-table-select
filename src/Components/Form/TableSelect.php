@@ -10,7 +10,7 @@ use Filament\Forms\Components\Concerns\CanLimitItemsLength;
 use Filament\Forms\Components\Concerns\HasAffixes;
 use Filament\Forms\Components\Concerns\HasPivotData;
 use Filament\Forms\Components\Field;
-use Filament\Forms\Form;
+use Filament\Schemas\Schema;
 use Filament\Support\Concerns\HasPlaceholder;
 use Filament\Support\Services\RelationshipJoiner;
 use Illuminate\Contracts\Support\Arrayable;
@@ -93,7 +93,7 @@ class TableSelect extends Field
             return $state;
         });
 
-        $this->createOptionUsing(static function (TableSelect $component, array $data, Form $form) {
+        $this->createOptionUsing(static function (TableSelect $component, array $data, Schema $form) {
             $record = $component->getRelationship()->getRelated();
             $record->fill($data);
             $record->save();

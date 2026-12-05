@@ -6,7 +6,7 @@ namespace Dvarilek\FilamentTableSelect\Components\Form\Concerns;
 
 use Closure;
 use Filament\Forms\Components\Field;
-use Filament\Support\Enums\ActionSize;
+use Filament\Support\Enums\Size;
 use Filament\Support\Enums\IconSize;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\View\ComponentAttributeBag;
@@ -23,7 +23,7 @@ trait HasOptionBadges
 
     protected ?string $optionIcon = null;
 
-    protected string | ActionSize | Closure $optionSize = ActionSize::Medium;
+    protected string | Size | Closure $optionSize = Size::Medium;
 
     protected string | IconSize | Closure $optionIconSize = IconSize::Small;
 
@@ -63,7 +63,7 @@ trait HasOptionBadges
         return $this;
     }
 
-    public function optionSize(string | ActionSize | Closure $size): static
+    public function optionSize(string | Size | Closure $size): static
     {
         $this->optionSize = $size;
 
@@ -105,7 +105,7 @@ trait HasOptionBadges
         return $this;
     }
 
-    public function getOptionSize(): string | ActionSize
+    public function getOptionSize(): string | Size
     {
         return $this->evaluate($this->optionSize);
     }

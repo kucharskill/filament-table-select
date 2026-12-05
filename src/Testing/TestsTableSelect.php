@@ -3,14 +3,14 @@
 namespace Dvarilek\FilamentTableSelect\Testing;
 
 use Closure;
-use Filament\Forms\Components\Actions\Action;
-use Filament\Forms\Contracts\HasForms;
+use Filament\Actions\Contracts\HasActions;
+use Filament\Actions\Testing\TestAction;
 use Illuminate\Support\Arr;
 use Illuminate\Testing\Assert;
 use Livewire\Features\SupportTesting\Testable;
 
 /**
- * @method HasForms instance()
+ * @method HasActions instance()
  *
  * @mixin Testable
  */
@@ -20,16 +20,16 @@ class TestsTableSelect
     {
         return function (string | array $content, string | array $component = 'products', string | array $name = 'tableSelectionAction', array $data = [], array $arguments = [], string $formName = 'form'): static {
             /** @phpstan-ignore-next-line */
-            $this->mountFormComponentAction($component, $name, $arguments, $formName);
+            $this->mountAction(TestAction::make(Arr::last(Arr::wrap($name)))
+                ->schemaComponent(implode('.', Arr::wrap($component)), $formName)
+                ->arguments($arguments));
 
-            /* @var Action  $selectionAction */
-            /* @phpstan-ignore-next-line */
-            $selectionAction = $this->instance()->getMountedFormComponentAction();
+            $modal = $this->getMountedActionModalHtml();
 
             foreach (Arr::wrap($content) as $needle) {
                 Assert::assertStringContainsString(
                     $needle,
-                    $selectionAction->getModalContent()->render(),
+                    $modal,
                     "Failed asserting that selection modal's content contains [{$needle}]."
                 );
             }
@@ -42,16 +42,16 @@ class TestsTableSelect
     {
         return function (string | array $content, string | array $component = 'products', string | array $name = 'tableSelectionAction', array $data = [], array $arguments = [], string $formName = 'form'): static {
             /** @phpstan-ignore-next-line */
-            $this->mountFormComponentAction($component, $name, $arguments, $formName);
+            $this->mountAction(TestAction::make(Arr::last(Arr::wrap($name)))
+                ->schemaComponent(implode('.', Arr::wrap($component)), $formName)
+                ->arguments($arguments));
 
-            /* @var Action  $selectionAction */
-            /* @phpstan-ignore-next-line */
-            $selectionAction = $this->instance()->getMountedFormComponentAction();
+            $modal = $this->getMountedActionModalHtml();
 
             foreach (Arr::wrap($content) as $needle) {
                 Assert::assertStringNotContainsString(
                     $needle,
-                    $selectionAction->getModalContent()->render(),
+                    $modal,
                     "Failed asserting that selection modal's content does not contain [{$needle}]."
                 );
             }

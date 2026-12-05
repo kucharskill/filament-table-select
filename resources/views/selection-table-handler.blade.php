@@ -1,15 +1,10 @@
 <div
     x-init="
-        selectedRecords = [...cachedSelectedRecords]
+        selectedRecords = new Set(cachedSelectedRecords.map(String))
 
-        $nextTick(() => updateCheckboxSelectability(selectedRecords))
+        $nextTick(() => updateCheckboxSelectability([...selectedRecords]))
 
-        $watch('selectedRecords', (records, oldRecords) => {
-            ;{{-- Prevent duplicate execution of this watcher (Table Alpine Component also registers watcher on 'selectedRecords' --}}
-            if (shouldCheckUniqueSelection) {
-                return
-            }
-
+        $watch(() => [...selectedRecords], (records) => {
             if (suppressWatcherForNextCycle) {
                 suppressWatcherForNextCycle = false
 
@@ -20,7 +15,7 @@
                 const previousRecord = records[records.length - 1]
 
                 if (previousRecord) {
-                    selectedRecords = [previousRecord]
+                    selectedRecords = new Set([previousRecord])
                 }
 
                 return
@@ -29,7 +24,7 @@
             ;{{-- Prevent bulk select checkboxes from breaking stuff --}}
             if (selectionLimit !== null && records.length > selectionLimit) {
                 suppressWatcherForNextCycle = true
-                selectedRecords = [...cachedSelectedRecords]
+                selectedRecords = new Set(cachedSelectedRecords)
 
                 return
             }
@@ -50,22 +45,16 @@
                 }
 
                 const value = record[0].toString()
-                const index = selectedRecords.indexOf(value)
-
-                if (index === -1) {
-                    selectedRecords.push(value)
-                } else {
-                    selectedRecords.splice(index, 1)
-                }
+                toggleSelectedRecord(value)
             },
         )
 
         $wire.on('filament-table-select::selection-table.refresh-checkboxes', () =>
-            requestAnimationFrame(() => updateCheckboxSelectability(selectedRecords)),
+            requestAnimationFrame(() => updateCheckboxSelectability([...selectedRecords])),
         )
     "
     x-data="{
-        suppressWatcherForNextCycle: true,
+        suppressWatcherForNextCycle: false,
 
         updateCheckboxSelectability(records) {
             if (selectionLimit === 1 || selectionLimit === null) {
