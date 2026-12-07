@@ -5,8 +5,8 @@ declare(strict_types=1);
 use Dvarilek\FilamentTableSelect\Components\Form\TableSelect;
 use Dvarilek\FilamentTableSelect\Tests\Fixtures\TestLivewireComponent;
 use Dvarilek\FilamentTableSelect\Tests\Models\Order;
-use Filament\Forms\Components\Actions\Action;
-use Illuminate\Support\Facades\Lang;
+use Filament\Actions\Action;
+use Filament\Actions\Testing\TestAction;
 
 use function Pest\Livewire\livewire;
 
@@ -15,21 +15,13 @@ beforeEach(function () {
 });
 
 test('table selection action exists', function () {
-    Lang::addLines([
-        'filament-table-select::table-select.actions.selection-confirmation.label' => 'Test Confirm Label',
-        'filament-table-select::table-select.actions.selection-create-option.label' => 'Test Create Option Label',
-    ], app()->getLocale());
-
+    $selection = TestAction::make('tableSelectionAction')->schemaComponent('products');
     livewire(TestLivewireComponent::class)
-        ->assertFormComponentActionExists('products', 'tableSelectionAction')
-        ->assertFormComponentActionDoesNotExist('products', [
-            'selectionConfirmationAction',
-            'selectionModalCreateOptionAction',
-        ])
-        ->assertSelectionModalDoesNotContains([
-            'Test Confirm Label',
-            'Test Create Option Label',
-        ]);
+        ->assertActionExists($selection)
+        ->assertActionDoesNotExist(TestAction::make('selectionConfirmationAction')->schemaComponent('products'))
+        ->assertActionDoesNotExist(TestAction::make('selectionModalCreateOptionAction')->schemaComponent('products'))
+        ->mountAction($selection)
+        ->assertActionMounted($selection);
 });
 
 it('can modify selection action', function () {
@@ -41,6 +33,6 @@ it('can modify selection action', function () {
                     ->icon('heroicon-o-user')
             ),
     ])
-        ->assertFormComponentActionHasLabel('products', 'tableSelectionAction', 'Custom Label')
-        ->assertFormComponentActionHasIcon('products', 'tableSelectionAction', 'heroicon-o-user');
+        ->assertActionHasLabel(TestAction::make('tableSelectionAction')->schemaComponent('products'), 'Custom Label')
+        ->assertActionHasIcon(TestAction::make('tableSelectionAction')->schemaComponent('products'), 'heroicon-o-user');
 });

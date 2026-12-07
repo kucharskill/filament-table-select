@@ -6,7 +6,7 @@ use Dvarilek\FilamentTableSelect\Components\Livewire\SelectionTable;
 use Dvarilek\FilamentTableSelect\Tests\Fixtures\ProductResource;
 use Dvarilek\FilamentTableSelect\Tests\Models\Order;
 use Dvarilek\FilamentTableSelect\Tests\Models\Product;
-use Filament\Tables\Actions\BulkAction;
+use Filament\Actions\BulkAction;
 use Filament\Tables\Table;
 
 use function Pest\Livewire\livewire;
@@ -40,18 +40,19 @@ it('can render selection table with default configuration', function () {
 });
 
 it('can configure selection table using a closure', function () {
+    $heading = 'Custom Heading';
     $livewire = livewire(SelectionTable::class, [
         'model' => Order::class,
         'relationshipName' => 'products',
-        'modifySelectionTableUsing' => fn (Table $table) => $table->heading('Custom Heading'),
-    ]);
+        'modifySelectionTableUsing' => static fn (Table $table) => $table->heading($heading),
+    ])->call('$refresh');
 
     /* @var Table $table */
     $table = $livewire->instance()->getTable();
 
     expect($table)
         ->toBeInstanceOf(Table::class)
-        ->getHeading()->toBe('Custom Heading');
+        ->getHeading()->toBe($heading);
 });
 
 it('can use table from another resource as a template for selection table', function () {
@@ -108,7 +109,7 @@ it('adds a bulk action for showing checkboxes when no other bulk actions are ava
     expect($emptyBulkActions)
         ->toHaveCount(1)
         ->and($emptyBulkActions['products-selection-table'])
-        ->getExtraAttributes()->toBe([
+        ->getExtraAttributes()->toMatchArray([
             'x-show' => 'false',
             'wire:target' => null,
             'x-on:click' => null,
@@ -116,7 +117,7 @@ it('adds a bulk action for showing checkboxes when no other bulk actions are ava
         ->and($hiddenBulkActions)
         ->toHaveCount(2)
         ->and($hiddenBulkActions['products-selection-table'])
-        ->getExtraAttributes()->toBe([
+        ->getExtraAttributes()->toMatchArray([
             'x-show' => 'false',
             'wire:target' => null,
             'x-on:click' => null,

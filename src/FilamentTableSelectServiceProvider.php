@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Dvarilek\FilamentTableSelect;
 
 use Dvarilek\FilamentTableSelect\Components\Livewire\SelectionTable;
+use Dvarilek\FilamentTableSelect\Support\ClosureSynth;
 use Dvarilek\FilamentTableSelect\Testing\TestsTableSelect;
 use Filament\Support\Assets\AlpineComponent;
 use Filament\Support\Assets\Js;
@@ -30,7 +31,13 @@ class FilamentTableSelectServiceProvider extends PackageServiceProvider
     {
         $this->loadViewsFrom(__DIR__ . '/../resources/views/', 'filament-table-select');
 
-        Livewire::component('filament-table-select::selection-table-component', SelectionTable::class);
+        $selectionTableAlias = 'filament-table-select::selection-table-component';
+        Livewire::component($selectionTableAlias, SelectionTable::class);
+        // Livewire 4 resolves namespaced aliases before checking explicit registrations.
+        Livewire::resolveMissingComponent(
+            static fn (string $name): ?string => $name === $selectionTableAlias ? SelectionTable::class : null,
+        );
+        Livewire::propertySynthesizer(ClosureSynth::class);
 
         FilamentView::registerRenderHook(
             TablesRenderHook::TOOLBAR_START,

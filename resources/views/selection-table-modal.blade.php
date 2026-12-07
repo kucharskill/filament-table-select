@@ -48,12 +48,12 @@
         async updateFormComponentState() {
             const records = this.cachedSelectedRecords
             const value = @js($isMultiple) ? records : (records[0] ?? null)
-            const modal = this.$el.closest('[data-fi-modal-id]')
+            const modalId = this.$el.closest('[data-fi-modal-id]')?.dataset.fiModalId
 
-            await $wire.set(this.statePath, value)
+            await $wire.$set(this.statePath, value)
 
-            if (@js($shouldCloseAfterDirectSelection) && ! @js($isMultiple) && value !== null && modal) {
-                this.$dispatch('close-modal', { id: modal.dataset.fiModalId })
+            if (@js($shouldCloseAfterDirectSelection) && ! @js($isMultiple) && value !== null && modalId) {
+                window.dispatchEvent(new CustomEvent('close-modal', { detail: { id: modalId } }))
             }
         },
     }"

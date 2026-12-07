@@ -5,7 +5,8 @@ declare(strict_types=1);
 use Dvarilek\FilamentTableSelect\Components\Form\TableSelect;
 use Dvarilek\FilamentTableSelect\Tests\Fixtures\TestLivewireComponent;
 use Dvarilek\FilamentTableSelect\Tests\Models\Order;
-use Filament\Forms\Components\Actions\Action;
+use Filament\Actions\Action;
+use Filament\Actions\Testing\TestAction;
 
 use function Pest\Livewire\livewire;
 
@@ -19,6 +20,6 @@ it('renders inside selection modal', function () {
             ->requiresSelectionConfirmation()
             ->selectionConfirmationAction(fn (Action $action) => $action->label('Custom Selection Confirmation Label')),
     ])
-        ->assertFormComponentActionExists('products', 'selectionConfirmationAction')
+        ->assertActionExists(TestAction::make('selectionConfirmationAction')->schemaComponent('products'))
         ->assertSelectionModalContains('Custom Selection Confirmation Label');
 });

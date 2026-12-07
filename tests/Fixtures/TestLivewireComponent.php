@@ -7,15 +7,18 @@ namespace Dvarilek\FilamentTableSelect\Tests\Fixtures;
 use Closure;
 use Dvarilek\FilamentTableSelect\Components\Form\TableSelect;
 use Dvarilek\FilamentTableSelect\Tests\Models\Order;
-use Filament\Forms\Components\Actions\Action;
-use Filament\Forms\Concerns\InteractsWithForms;
-use Filament\Forms\Contracts\HasForms;
-use Filament\Forms\Form;
+use Filament\Actions\Action;
+use Filament\Actions\Concerns\InteractsWithActions;
+use Filament\Actions\Contracts\HasActions;
+use Filament\Schemas\Concerns\InteractsWithSchemas;
+use Filament\Schemas\Contracts\HasSchemas;
+use Filament\Schemas\Schema;
 use Livewire\Component;
 
-class TestLivewireComponent extends Component implements HasForms
+class TestLivewireComponent extends Component implements HasActions, HasSchemas
 {
-    use InteractsWithForms;
+    use InteractsWithActions;
+    use InteractsWithSchemas;
 
     public $data;
 
@@ -31,7 +34,7 @@ class TestLivewireComponent extends Component implements HasForms
         $this->form->fill();
     }
 
-    public function form(Form $form): Form
+    public function form(Schema $form): Schema
     {
         $tableSelect = TableSelect::make('products')
             ->relationship('products', 'name');
@@ -50,7 +53,7 @@ class TestLivewireComponent extends Component implements HasForms
 
     public function getFormComponentAction(string $actionName): ?Action
     {
-        foreach ($this->getCachedForms() as $form) {
+        foreach ($this->getCachedSchemas() as $form) {
             $component = $form->getComponent('products');
 
             if ($component && ($action = $component->getAction($actionName))) {
@@ -77,9 +80,8 @@ class TestLivewireComponent extends Component implements HasForms
     {
         return <<<'HTML'
             <div>
-                 @foreach ($this->getCachedForms() as $form)
-                    {{ $form }}
-                 @endforeach
+                {{ $this->form }}
+                <x-filament-actions::modals />
             </div>
         HTML;
     }

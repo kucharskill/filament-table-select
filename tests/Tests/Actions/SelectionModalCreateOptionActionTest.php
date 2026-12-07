@@ -6,7 +6,8 @@ use Dvarilek\FilamentTableSelect\Components\Form\TableSelect;
 use Dvarilek\FilamentTableSelect\Tests\Fixtures\ProductResource;
 use Dvarilek\FilamentTableSelect\Tests\Fixtures\TestLivewireComponent;
 use Dvarilek\FilamentTableSelect\Tests\Models\Order;
-use Filament\Forms\Components\Actions\Action;
+use Filament\Actions\Action;
+use Filament\Actions\Testing\TestAction;
 
 use function Pest\Livewire\livewire;
 
@@ -20,6 +21,6 @@ it('renders inside selection modal', function () {
             ->createOptionForm(ProductResource::form(...))
             ->createOptionAction(fn (Action $action) => $action->label('Custom Selection Modal Create Option Action Label')),
     ])
-        ->assertFormComponentActionExists('products', 'selectionModalCreateOptionAction')
+        ->assertActionExists(TestAction::make('selectionModalCreateOptionAction')->schemaComponent('products'))
         ->assertSelectionModalContains('Custom Selection Modal Create Option Action Label');
 });

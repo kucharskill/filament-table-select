@@ -2,10 +2,14 @@
 
 namespace Dvarilek\FilamentTableSelect\Tests;
 
-use Dvarilek\ClosureSynthesizer\ClosureSynthesizerServiceProvider;
+use BladeUI\Heroicons\BladeHeroiconsServiceProvider;
+use BladeUI\Icons\BladeIconsServiceProvider;
 use Dvarilek\FilamentTableSelect\FilamentTableSelectServiceProvider;
 use Filament\Actions\ActionsServiceProvider;
+use Filament\FilamentServiceProvider;
 use Filament\Forms\FormsServiceProvider;
+use Filament\Notifications\NotificationsServiceProvider;
+use Filament\Schemas\SchemasServiceProvider;
 use Filament\Support\SupportServiceProvider;
 use Filament\Tables\TablesServiceProvider;
 use Filament\Widgets\WidgetsServiceProvider;
@@ -34,14 +38,18 @@ abstract class TestCase extends OrchestraTestCase
     protected function getPackageProviders($app): array
     {
         return [
-            ClosureSynthesizerServiceProvider::class,
-            FilamentTableSelectServiceProvider::class,
+            BladeIconsServiceProvider::class,
+            BladeHeroiconsServiceProvider::class,
             LivewireServiceProvider::class,
             SupportServiceProvider::class,
+            SchemasServiceProvider::class,
             FormsServiceProvider::class,
             TablesServiceProvider::class,
             WidgetsServiceProvider::class,
             ActionsServiceProvider::class,
+            NotificationsServiceProvider::class,
+            FilamentServiceProvider::class,
+            FilamentTableSelectServiceProvider::class,
         ];
     }
 

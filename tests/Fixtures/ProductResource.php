@@ -3,13 +3,13 @@
 namespace Dvarilek\FilamentTableSelect\Tests\Fixtures;
 
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Form;
 use Filament\Resources\Resource;
+use Filament\Schemas\Schema;
 use Filament\Tables\Table;
 
 class ProductResource extends Resource
 {
-    public static function form(Form $form): Form
+    public static function form(Schema $form): Schema
     {
         return $form
             ->schema([
