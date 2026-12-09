@@ -53,7 +53,11 @@
                 const index = selectedRecords.indexOf(value)
 
                 if (index === -1) {
-                    selectedRecords.push(value)
+                    if (selectionLimit === 1) {
+                        selectedRecords = [value]
+                    } else {
+                        selectedRecords.push(value)
+                    }
                 } else {
                     selectedRecords.splice(index, 1)
                 }
@@ -65,7 +69,7 @@
         )
     "
     x-data="{
-        suppressWatcherForNextCycle: true,
+        suppressWatcherForNextCycle: false,
 
         updateCheckboxSelectability(records) {
             if (selectionLimit === 1 || selectionLimit === null) {
